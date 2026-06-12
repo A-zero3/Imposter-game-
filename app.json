@@ -1,25 +1,30 @@
 {
   "expo": {
-    "name": "ImposterWhoNepali",
-    "slug": "ImposterWhoNepali",
+    "name": "Imposter Who? Nepali Edition",
+    "slug": "imposter-who-nepali",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#3A0353"
     },
     "android": {
+      "package": "com.anildev.imposterwhonepali",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#3A0353"
       },
-      "predictiveBackGestureEnabled": false
+      "permissions": []
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
+    "ios": {
+      "supportsTablet": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "957f9bd0-a7c1-4d5b-a64d-00eadd0e7b7d"
+      }
     }
   }
 }
