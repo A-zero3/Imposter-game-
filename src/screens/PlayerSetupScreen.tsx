@@ -15,29 +15,49 @@ type Props = { navigation: PlayerSetupNavProp; route: PlayerSetupRouteProp };
 const RANDOM = { id: 'random' as const, name: 'Random', emoji: '🔀' };
 const categories = [...getNepaliCategories(), ...getEnglishCategories()];
 
+const MIN_PLAYERS = 3;
+const MAX_PLAYERS = 20;
+
 export default function PlayerSetupScreen({ navigation, route }: Props) {
   const preserved = route.params;
-  const [playerCount, setPlayerCount] = useState(preserved?.preservedNames?.length ?? 4);
   const [names, setNames] = useState<string[]>(() => {
     if (preserved?.preservedNames?.length) return [...preserved.preservedNames];
-    return Array.from({ length: 4 }, (_, i) => '');
+    return ['Player 1', 'Player 2', 'Player 3'];
   });
   const [imposterCount, setImposterCount] = useState(preserved?.preservedImposterCount ?? 1);
   const [categoryId, setCategoryId] = useState(preserved?.preservedCategoryId ?? 'random');
   const [emptyIndexes, setEmptyIndexes] = useState<number[]>([]);
+  const [addPlayerText, setAddPlayerText] = useState('');
   const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
-    setNames(prev => {
-      const next = [...prev];
-      while (next.length < playerCount) next.push('');
-      return next.slice(0, playerCount);
-    });
-    if (playerCount <= 4 && imposterCount > 1) setImposterCount(1);
-  }, [playerCount]);
+    if (names.length <= 4 && imposterCount > 1) setImposterCount(1);
+  }, [names.length]);
 
   const allFilled = names.every(n => n.trim().length > 0);
-  const twoImpostersDisabled = playerCount <= 4;
+  const twoImpostersDisabled = names.length <= 4;
+
+  const updateName = (index: number, text: string) => {
+    const next = [...names];
+    next[index] = text;
+    setNames(next);
+    setEmptyIndexes(e => e.filter(x => x !== index));
+  };
+
+  const removePlayer = (index: number) => {
+    if (names.length <= MIN_PLAYERS) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setNames(prev => prev.filter((_, i) => i !== index));
+    setEmptyIndexes(e => e.filter(x => x !== index).map(x => (x > index ? x - 1 : x)));
+  };
+
+  const addPlayer = () => {
+    const trimmed = addPlayerText.trim();
+    if (!trimmed || names.length >= MAX_PLAYERS) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setNames(prev => [...prev, trimmed]);
+    setAddPlayerText('');
+  };
 
   const startGame = () => {
     const empty = names.map((n, i) => (n.trim() ? -1 : i)).filter(i => i >= 0);
@@ -75,26 +95,57 @@ export default function PlayerSetupScreen({ navigation, route }: Props) {
         <View style={{ width: 28 }} />
       </View>
       <ScrollView ref={scrollRef} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.label}>How many players?</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row}>
-          {[3,4,5,6,7,8,9,10].map(n => (
-            <Pill key={n} label={String(n)} selected={playerCount === n} onPress={() => setPlayerCount(n)} />
-          ))}
-        </ScrollView>
+        <View style={styles.playerSectionHeader}>
+          <Text style={styles.label}>Player Names</Text>
+          <Text style={styles.playerRange}>{MIN_PLAYERS}-{MAX_PLAYERS} players</Text>
+        </View>
+        <Text style={styles.editHint}>Tap a name to edit</Text>
 
-        <Text style={[styles.label, { marginTop: Spacing.lg }]}>Player Names</Text>
-        {names.map((name, i) => (
-          <View key={i} style={styles.nameRow}>
-            <Text style={styles.playerLabel}>Player {i + 1}</Text>
-            <TextInput
-              value={name}
-              onChangeText={t => { const next = [...names]; next[i] = t; setNames(next); setEmptyIndexes(e => e.filter(x => x !== i)); }}
-              placeholder={`Enter name`}
-              placeholderTextColor={Colors.textMuted}
-              style={[styles.input, emptyIndexes.includes(i) && styles.inputError]}
-            />
-          </View>
-        ))}
+        {names.map((name, i) => {
+          const canRemove = names.length > MIN_PLAYERS;
+          return (
+            <View key={i} style={styles.playerRow}>
+              <View style={[styles.playerPill, emptyIndexes.includes(i) && styles.playerPillError]}>
+                <Text style={styles.pencilIcon}>✏️</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={t => updateName(i, t)}
+                  placeholder={`Player ${i + 1}`}
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.playerInput}
+                />
+              </View>
+              {canRemove ? (
+                <TouchableOpacity onPress={() => removePlayer(i)} hitSlop={10} style={styles.deleteBtn}>
+                  <Text style={styles.deleteIcon}>✕</Text>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.deleteBtn} />
+              )}
+            </View>
+          );
+        })}
+
+        <View style={styles.addRow}>
+          <TextInput
+            value={addPlayerText}
+            onChangeText={setAddPlayerText}
+            placeholder="Add player name"
+            placeholderTextColor={Colors.textMuted}
+            style={styles.addInput}
+            onSubmitEditing={addPlayer}
+            returnKeyType="done"
+          />
+          <TouchableOpacity
+            onPress={addPlayer}
+            disabled={!addPlayerText.trim() || names.length >= MAX_PLAYERS}
+            style={{ opacity: !addPlayerText.trim() || names.length >= MAX_PLAYERS ? 0.4 : 1 }}
+          >
+            <LinearGradient colors={['#F8D299', '#F59E51']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.addBtn}>
+              <Text style={styles.addBtnText}>+</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
 
         <Text style={[styles.label, { marginTop: Spacing.lg }]}>How many imposters?</Text>
         <View style={styles.row}>
@@ -127,8 +178,18 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'nowrap' },
   pill: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: BorderRadius.full },
   pillUnselected: { backgroundColor: Colors.cardBg, borderWidth: 1, borderColor: Colors.borderGold },
-  nameRow: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.sm },
-  playerLabel: { width: 80, color: Colors.textGold, ...Typography.small },
-  input: { flex: 1, backgroundColor: Colors.cardBg, borderWidth: 1, borderColor: Colors.borderSubtle, borderRadius: BorderRadius.md, padding: 12, color: Colors.textPrimary },
-  inputError: { borderColor: Colors.imposterRed },
+  playerSectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  playerRange: { color: Colors.textMuted, ...Typography.small },
+  editHint: { color: Colors.textMuted, ...Typography.small, marginBottom: Spacing.sm },
+  playerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.sm },
+  playerPill: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.cardBg, borderRadius: BorderRadius.full, paddingVertical: 12, paddingHorizontal: 16, borderWidth: 1, borderColor: Colors.borderSubtle },
+  playerPillError: { borderColor: Colors.imposterRed },
+  pencilIcon: { marginRight: 10, fontSize: 14 },
+  playerInput: { flex: 1, color: Colors.textPrimary, padding: 0, ...Typography.body },
+  deleteBtn: { width: 36, alignItems: 'center', justifyContent: 'center' },
+  deleteIcon: { color: Colors.imposterRed, fontSize: 20, fontWeight: '700' },
+  addRow: { flexDirection: 'row', alignItems: 'center', borderRadius: BorderRadius.full, borderWidth: 2, borderColor: '#F8D299', paddingVertical: 8, paddingHorizontal: 8, paddingLeft: 16, marginTop: Spacing.sm },
+  addInput: { flex: 1, color: Colors.textPrimary, padding: 0, ...Typography.body },
+  addBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  addBtnText: { color: Colors.textDark, fontSize: 22, fontWeight: '700', marginTop: -2 },
 });
