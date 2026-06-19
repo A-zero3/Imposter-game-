@@ -11,7 +11,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_people',
     name: 'Famous Nepali People',
-    emoji: '👤',
     language: 'nepali',
     words: [
       { word: 'Balen Shah',           hint: 'rapper turned Mayor of Kathmandu' },
@@ -35,7 +34,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_food',
     name: 'Nepali Food',
-    emoji: '🍛',
     language: 'nepali',
     words: [
       { word: 'Momo',       hint: 'steamed and wrapped in dough' },
@@ -59,7 +57,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_places',
     name: 'Nepali Places',
-    emoji: '📍',
     language: 'nepali',
     words: [
       { word: 'Kathmandu',       hint: 'the capital valley city' },
@@ -83,7 +80,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_brands',
     name: 'Nepali Brands & Products',
-    emoji: '🏷️',
     language: 'nepali',
     words: [
       { word: 'Wai Wai',         hint: 'red packet noodles, eaten raw or cooked' },
@@ -104,7 +100,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'only_nepalis',
     name: 'Only Nepalis Will Understand',
-    emoji: '😄',
     language: 'nepali',
     words: [
       { word: 'Chiya',           hint: 'milk tea with sugar, Nepal runs on this' },
@@ -133,7 +128,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_mountains',
     name: 'Nepali Mountains',
-    emoji: '🏔️',
     language: 'nepali',
     words: [
       { word: 'Mount Everest',    hint: 'the tallest point on Earth' },
@@ -151,7 +145,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nepali_festivals',
     name: 'Nepali Festivals & Culture',
-    emoji: '🎉',
     language: 'nepali',
     words: [
       { word: 'Dashain',          hint: 'ten days, tika on the forehead' },
@@ -173,7 +166,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'animals',
     name: 'Animals',
-    emoji: '🦁',
     language: 'english',
     words: [
       { word: 'Dog',       hint: 'loyal, barks, loves its owner' },
@@ -197,7 +189,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'sports',
     name: 'Sports',
-    emoji: '⚽',
     language: 'english',
     words: [
       { word: 'Cricket',      hint: 'bat, wickets, 11 on each side' },
@@ -220,7 +211,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'jobs',
     name: 'Jobs & Professions',
-    emoji: '👷',
     language: 'english',
     words: [
       { word: 'Doctor',      hint: 'stethoscope and a white coat' },
@@ -243,7 +233,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'technology',
     name: 'Technology',
-    emoji: '💻',
     language: 'english',
     words: [
       { word: 'Smartphone',    hint: 'glass rectangle everyone stares at' },
@@ -265,7 +254,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'places_international',
     name: 'Places & Buildings',
-    emoji: '🏛️',
     language: 'english',
     words: [
       { word: 'Airport',     hint: 'planes take off and land, long queues' },
@@ -288,7 +276,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'nature',
     name: 'Nature & Environment',
-    emoji: '🌿',
     language: 'english',
     words: [
       { word: 'Volcano',     hint: 'mountain that spits lava and fire' },
@@ -309,7 +296,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'food_international',
     name: 'International Food',
-    emoji: '🍕',
     language: 'english',
     words: [
       { word: 'Pizza',       hint: 'round, flat, baked with cheese on top' },
@@ -330,7 +316,6 @@ export const WORD_PACKS: WordCategory[] = [
   {
     id: 'household',
     name: 'Household Objects',
-    emoji: '🏠',
     language: 'english',
     words: [
       { word: 'Refrigerator',     hint: 'keeps food cold, hums at night' },
@@ -361,4 +346,3 @@ export const getEnglishCategories = (): WordCategory[] =>
 
 export const getCategoryById = (id: string): WordCategory | undefined =>
   WORD_PACKS.find(pack => pack.id === id);
-``
